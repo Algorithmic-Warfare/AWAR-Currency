@@ -1,6 +1,6 @@
 # 0003. Adopt each currency into an Armature OU
 
-- Status: Proposed (not verified end to end)
+- Status: Proposed (verified in Move tests; not yet on a network)
 - Date: 2026-12-08
 
 ## Context
@@ -28,7 +28,8 @@ The OU governs minting and burning. This package only creates the coin and its c
 
 - Cautions: whoever holds the `TreasuryCap` before adoption can mint freely, so create and adopt in one PTB, or keep the cap on one controlled key. Adoption is effectively one-way: recovering the cap needs a vote-gated `ReturnCurrencyCap<T>`.
 - `MetadataCap<T>` cannot be claimed after adoption without a vote-gated borrow of the `TreasuryCap`, so decide at creation who holds it. It is needed to retire a cycle's name, description and icon.
-- **Not verified:** nobody has run adoption on localnet or testnet, and Armature's own tests only cover `has drop` coin types with test-only caps, not registry-created key-only ones. Rehearse end to end and record the real PTB commands in this ADR before relying on it. Check Armature's test suite or `make dev` for the exact PTB shape.
+- **Verified in Move tests** (`integration/armature`, run with `sui move test --build-env testnet_stillness`): a registry-created, regulated, key-only `CYCLE_1` is created and adopted in one transaction with `cycle_1::create` feeding `execute_adopt_currency`. The OU then mints to its treasury and to a recipient and burns from the treasury, all through proposals. The `DenyCapV2` and `MetadataCap` stay outside the vault. The package depends on a local Armature checkout by relative path, so adjust or pin a git rev elsewhere.
+- **Not verified:** nobody has run adoption on localnet or testnet. Move tests use `test_scenario`, so they do not exercise the real `CoinRegistry` system object (`0xc`), the real `DenyList` (`0x403`), PTB result passing, or signer checks. Rehearse end to end on localnet and record the real PTB commands here before relying on it. Armature's `scripts/localnet-setup.sh` and `make dev` give the exact OU setup.
 
 ## Open questions
 
