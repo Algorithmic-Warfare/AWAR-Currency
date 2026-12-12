@@ -58,7 +58,13 @@ All four caps have `key, store`, so they can later move to a multisig or another
 
 A cap follows the wallet address, not the Frontier `Character`. The world admin can change a character's address (`update_address`), and a cap already sent to the old address does not follow. Treat the wallet as the custodian, and move the caps deliberately if the character's address changes.
 
-### Long-term custody: multisig (verified on localnet, not yet decided)
+### Decision: character wallet for now, multisig later
+
+No hardware wallet is available yet, so the `DenyCapV2`, `MetadataCap`, `AdminCap` and `UpgradeCap` stay in the character wallet. The `TreasuryCap` is still adopted into the OU vault, so minting stays governed by votes. Move the four caps to a multisig once signers with separate devices exist; the rehearsal below shows the move is one transaction.
+
+Until then, the exposure is that one compromised key can blocklist holders, run the global pause, create or upgrade currencies, and rename the coin. It cannot mint, because the `TreasuryCap` is in the OU.
+
+### Long-term custody: multisig (verified on localnet, not yet adopted)
 
 Holding these caps in a character wallet that is also used for gameplay concentrates risk: one leaked key could blocklist anyone or run the global pause, and the `UpgradeCap` and `AdminCap` can change or create currencies. The recommended end state is a Sui multisig (k-of-n, up to 10 keys), with the character wallet used only as the temporary publisher.
 
