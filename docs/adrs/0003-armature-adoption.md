@@ -47,5 +47,32 @@ The OU governs minting and burning. This package only creates the coin and its c
 - Target OU and network (testnet first).
 - Coin name, symbol, decimals, description and icon.
 - Initial supply: minted at creation, or zero until a `MintCoin` proposal, and whether a fixed cap is needed.
-- Custody of `DenyCapV2` and `MetadataCap` (ADR 0001).
+- Custody of `DenyCapV2` and `MetadataCap` beyond the initial holder (ADR 0001). Initial custody is decided, see below.
 - Whether the package should depend on `armature_proposals` for adoption tests, or adoption stays a manual or scripted step.
+
+## Initial custody
+
+The currency is published and created with the Tribe owner's Frontier character wallet. That wallet is therefore the initial holder of the `DenyCapV2`, `MetadataCap`, `AdminCap` and `UpgradeCap`. The `TreasuryCap` goes straight into the OU vault, so minting stays governed by votes.
+
+All four caps have `key, store`, so they can later move to a multisig or another wallet with a plain transfer. No migration is needed.
+
+A cap follows the wallet address, not the Frontier `Character`. The world admin can change a character's address (`update_address`), and a cap already sent to the old address does not follow. Treat the wallet as the custodian, and move the caps deliberately if the character's address changes.
+
+### Long-term custody: multisig (verified on localnet, not yet decided)
+
+Holding these caps in a character wallet that is also used for gameplay concentrates risk: one leaked key could blocklist anyone or run the global pause, and the `UpgradeCap` and `AdminCap` can change or create currencies. The recommended end state is a Sui multisig (k-of-n, up to 10 keys), with the character wallet used only as the temporary publisher.
+
+`integration/localnet/rehearse-multisig.sh` verified, on a throwaway localnet with a 2-of-3 multisig:
+
+- `create` can send the `DenyCapV2` and `MetadataCap` straight to the multisig address, and the `AdminCap` and `UpgradeCap` follow in a second transaction. The creating wallet then holds none of them.
+- The creating wallet alone cannot blocklist or rename (`owned by account address ..., but given owner/signer`).
+- One signature of three is refused by the chain (`Insufficient weight=1 threshold=2`), and so is a plain single-key signature on the multisig's transaction.
+- Two of three can blocklist and restore a holder, run and lift the global pause, and rename the coin with the `MetadataCap`.
+- A multisig's address is derived from its public keys, weights and threshold, so signers cannot be swapped in place. Rotation is one multisig-signed transaction that moves all four caps to a new multisig. Afterwards the old multisig is refused (`Transaction was not signed by the correct sender`), the new one works, and the removed signer cannot take part (`Invalid generic signature`).
+
+Practical notes:
+
+- Each signer keeps their own private key on their own device. What must be backed up and shared is the multisig configuration (public keys, weights, threshold), which is not secret.
+- Use 2-of-3 with equal weights. 1-of-n is single-key risk repeated, and n-of-n is bricked by one lost key.
+- On this CLI (1.72.2) `sui keytool --keystore-path` is ignored and keytool falls back to the default wallet. Point it at another keystore with `SUI_CONFIG_DIR`, as the script does.
+- Not verified: hardware-wallet signing, mixed key schemes, and a multisig on testnet.
