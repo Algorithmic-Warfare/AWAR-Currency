@@ -30,8 +30,13 @@ Create currencies with `coin_registry::new_currency` (no one-time witness) so a 
 - Anything hardcoding the coin type needs a pointer to the current cycle's type. Armature's currency handlers are generic over `T`, so the OU side is unaffected.
 - Fallback if a stable type is ever required: a cycle-scoped balance ledger in a shared object. It loses the standard `Coin<T>` and wallet support.
 
+## Decisions (2026-12-12)
+
+- **No literal wipe.** Freezing the old cycle with the global pause is enough. Leftover balances in holder wallets are frozen dust.
+- **No carry-over.** Nothing legitimately carries over between cycles.
+- **Many cycles at first.** The Tribe expects to run many cycles until a permanent version exists, at which point the global pause is no longer needed. The permanent version is a later decision.
+
 ## Open questions
 
-- Is a literal wipe of holder balances required, or is frozen and worthless enough? Literal is not possible for coins already in wallets.
-- How many cycles, how long, and who ends one (a proposal or an admin)?
-- Does anything legitimately carry over (reputation, items, treasury reserves), outside this currency?
+- How many cycles, how long each lasts, and who ends one (a proposal or an admin action with the `DenyCapV2`).
+- How many `cycle_N` modules to pre-declare at the first publish. More can be added later by a compatible package upgrade, which needs the `UpgradeCap`.

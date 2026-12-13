@@ -42,13 +42,19 @@ The OU governs minting and burning. This package only creates the coin and its c
   - Use a throwaway client config for localnet runs. `sui start` binds JSON-RPC to `0.0.0.0` whatever the node config says.
 - **Not verified:** testnet, multi-member boards and real vote timing and delays (the rehearsal uses a single member and zero delay), `BurnCoin` and `MintAllowance` on a real chain, wallet and explorer rendering beyond the CLI, and the receive-side deny effect that only starts at the next epoch.
 
+## Decisions (2026-12-12)
+
+- **Symbol `AWAR$` and 9 decimals.** `$` is printable ASCII, so the registry accepts it. Symbol and decimals are fixed per coin type; a mistake is fixed by the next cycle's type. With 9 decimals the `u64` supply ceiling is about 18.4 billion whole coins.
+- **Initial supply is zero.** Every coin comes from a `MintCoin` proposal. No hard cap is set.
+- **Testnet is production.** The game is not on mainnet, so the testnet deployment is the real one.
+- **Adoption tests depend on `armature_proposals`.** Whether that dependency lives in the main package or stays in `integration/armature` is still to be settled; the published package should not need Armature to build.
+- **Making the package immutable** (destroying the `UpgradeCap`) is a much later decision.
+
 ## Open questions
 
-- Target OU and network (testnet first).
-- Coin name, symbol, decimals, description and icon.
-- Initial supply: minted at creation, or zero until a `MintCoin` proposal, and whether a fixed cap is needed.
-- Custody of `DenyCapV2` and `MetadataCap` beyond the initial holder (ADR 0001). Initial custody is decided, see below.
-- Whether the package should depend on `armature_proposals` for adoption tests, or adoption stays a manual or scripted step.
+- Target OU on testnet (to be set up by the Tribe), and its board and vote thresholds.
+- The icon URL and where it is hosted.
+- Any mechanism the Tribe wants beyond zero initial supply (the decision text was cut off).
 
 ## Initial custody
 
