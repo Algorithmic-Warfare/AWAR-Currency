@@ -1,6 +1,6 @@
 # 0002. One coin type per activity cycle
 
-- Status: Proposed
+- Status: Proposed (upgrade path verified on localnet)
 - Date: 2026-12-08
 
 ## Context
@@ -18,12 +18,16 @@ Use **a distinct coin type per cycle** (`CYCLE_1`, `CYCLE_2`, ...), each created
 3. Cycle N ends: enable the global pause on `CYCLE_N`, and burn what the OU treasury still holds with `BurnCoin`. Holders' leftover coins stay in their wallets as frozen dust.
 4. Cycle N+1 starts with a fresh type.
 
-Create currencies with `coin_registry::new_currency` (no one-time witness) so a package declaring several key-only types can be published once and each cycle's currency created later. `new_currency` is callable only from the module that defines the type, so there is one module per cycle, sharing the creation recipe through the `awar_currency::cycle::create!` macro. Creation is guarded by an `AdminCap`.
+Create currencies with `coin_registry::new_currency` (no one-time witness) so a cycle's currency is created in a later transaction than the package publish. `new_currency` is callable only from the module that defines the type, so there is one module per cycle, sharing the creation recipe through the `awar_currency::cycle::create!` macro. Creation is guarded by an `AdminCap`.
+
+The package is published with `cycle_1` only. Each later cycle adds one `cycle_N` module by a compatible package upgrade (needs the `UpgradeCap`). Cycle modules are not pre-declared, because the number of cycles is not known.
 
 ## Consequences
 
 - Nothing carries over, by construction.
-- The set of types is fixed at publish time. Running out of pre-declared cycles means publishing another package.
+- A new cycle needs a package upgrade, so the `UpgradeCap` stays in active use and cannot be burned while cycles continue. Burning it, which makes the package immutable, is the way to end the cycle series once a permanent version exists.
+- A type added by an upgrade is named by the upgrade's package id, not the original one (`CYCLE_2` is `<v2 id>::cycle_2::CYCLE_2`). Keep a list of each cycle's full type. Armature enables types by defining id, so it handles this.
+- Each cycle's proposal types need their own display keys in the OU (see ADR 0003).
 - Each cycle needs its own `AdoptCurrency` vote and its own `DenyCapV2`, so the custody question in ADR 0001 recurs every cycle.
 - Each new type starts off wallet and explorer verified lists, so users may have to add it by hand.
 - Cycle numbers belong in the coin name and description so retired cycles read as expired. Symbol can stay stable across cycles, which cannot collide, since types differ.
@@ -39,4 +43,12 @@ Create currencies with `coin_registry::new_currency` (no one-time witness) so a 
 ## Open questions
 
 - How many cycles, how long each lasts, and who ends one (a proposal or an admin action with the `DenyCapV2`).
-- How many `cycle_N` modules to pre-declare at the first publish. More can be added later by a compatible package upgrade, which needs the `UpgradeCap`.
+
+## Verification
+
+`integration/localnet/rehearse-upgrade.sh` publishes with `cycle_1` only, runs cycle 1 (create-and-adopt, governed mint), upgrades the package to add `cycle_2`, then runs cycle 2 through the same OU using the AdminCap from the first publish. It confirmed:
+
+- The upgrade yields a new package id, and `CYCLE_2` carries it. `CYCLE_1`'s type is unchanged and keeps working (a governed mint after the upgrade succeeded).
+- The old `AdminCap` creates `CYCLE_2`, and Armature enables, adopts and mints the new type. Both `TreasuryCap`s sit in one OU vault.
+- Pausing `CYCLE_1` freezes holders' `CYCLE_1` coins, while `CYCLE_2` coins still move and the OU can still mint `CYCLE_1`.
+- Not verified: an upgrade signed by a multisig, and the same flow on testnet.
