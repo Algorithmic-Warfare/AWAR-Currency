@@ -1,15 +1,15 @@
 # Integration rehearsal: AWAR-Currency adopted into an Armature OU.
 # Kept out of the main package so awar_currency has no Armature dependency.
-# The Armature paths are a local checkout; adjust or pin a git rev as needed.
+# Armature is pinned to the live release (deployments/live.json, framework 0x32b1..., proposals 0xab44...).
 [package]
 name = "awar_currency_armature_it"
 edition = "2024"
 version = "0.0.1"
 
 [dependencies]
-awar_currency = { local = "../..", env = "testnet_stillness" }
-armature = { local = "../../../../loash-industries/armature/packages/armature_framework", env = "testnet_stillness" }
-armature_proposals = { local = "../../../../loash-industries/armature/packages/armature_proposals", env = "testnet_stillness" }
+awar_currency = { local = "../..", env = "live" }
+armature = { git = "https://github.com/loash-industries/armature.git", subdir = "packages/armature_framework", rev = "9298327bd5b5583adf65293030546f2a5a489f43", env = "live" }
+armature_proposals = { git = "https://github.com/loash-industries/armature.git", subdir = "packages/armature_proposals", rev = "9298327bd5b5583adf65293030546f2a5a489f43", env = "live" }
 
 [environments]
-testnet_stillness = "4c78adac"
+live = "4c78adac"
