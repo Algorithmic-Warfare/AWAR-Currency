@@ -49,11 +49,13 @@ The OU governs minting and burning. This package only creates the coin and its c
 - **Testnet is production.** The game is not on mainnet, so the testnet deployment is the real one.
 - **Adoption tests depend on `armature_proposals`.** Whether that dependency lives in the main package or stays in `integration/armature` is still to be settled; the published package should not need Armature to build.
 - **Making the package immutable** (destroying the `UpgradeCap`) is a much later decision.
+- **Icon (decided 2026-12-16).** `assets/awar-icon.png`, design CI1 (the brush mark, white on ink), 512 × 512 PNG, chosen in design-explorations experiment-002; CI2 (ink on amber) is the fallback. The repo is public so the file can be fetched without a login. `icon_url` at create is the raw URL pinned to commit `8efbc85`:
+  `https://raw.githubusercontent.com/Algorithmic-Warfare/AWAR-Currency/8efbc85c7b9ea14897621c3c9a82d1ac10e4fc0f/assets/awar-icon.png`
+  The pinned URL serves this exact file whatever happens on branches later. The `MetadataCap` holder can change the icon after creation (ADR 0001).
 
 ## Open questions
 
 - Target OU on testnet (to be set up by the Tribe), and its board and vote thresholds.
-- The icon URL and where it is hosted.
 - Any mechanism the Tribe wants beyond zero initial supply (the decision text was cut off).
 
 ## Initial custody
