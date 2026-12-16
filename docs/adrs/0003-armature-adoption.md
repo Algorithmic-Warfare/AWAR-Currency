@@ -52,6 +52,10 @@ The OU governs minting and burning. This package only creates the coin and its c
 - **Icon (decided 2026-12-16).** `assets/awar-icon.png`, design CI1 (the brush mark, white on ink), 512 × 512 PNG, chosen in design-explorations experiment-002; CI2 (ink on amber) is the fallback. The repo is public so the file can be fetched without a login. `icon_url` at create is the raw URL pinned to commit `8efbc85`:
   `https://raw.githubusercontent.com/Algorithmic-Warfare/AWAR-Currency/8efbc85c7b9ea14897621c3c9a82d1ac10e4fc0f/assets/awar-icon.png`
   The pinned URL serves this exact file whatever happens on branches later. The `MetadataCap` holder can change the icon after creation (ADR 0001).
+- **Regulation: keep `make_regulated` (decided 2026-12-16).** The framework marks `coin_registry::make_regulated` as deprecated in favour of `make_compliance_regulated`, so `sui move build` warns. The warning is deliberate:
+  - The live Armature release only governs a `DenyCapV2<T>`. Its pause, unpause and deny-address proposals look for one in the OU vault, and nothing in Armature handles a `ComplianceCap<T>`. AWAR-Currency's tests and localnet scripts also expect `DenyCapV2`.
+  - `make_compliance_regulated` (the `sui::coin_regulation` freeze list) adds permanent freezes and seizure from frozen addresses. Both are supported on testnet (protocol 146), but AWAR$ needs neither now.
+  - **Migration path:** `coin_registry::migrate_to_compliance_cap` turns the `DenyCapV2` into a `ComplianceCap` with the same object id. It is one-way and ignores the legacy deny list from then on, so every denied address must be frozen again in the same transaction. Migrate once Armature can govern a `ComplianceCap`, or if seizure is needed. While the cap stays in the character wallet (see Initial custody), the migration needs no vote.
 
 ## Open questions
 
