@@ -1,0 +1,20 @@
+# Hand-written: the package was published through EVE Vault, not the CLI, so the
+# CLI never generated this file. Values were checked against the chain (GraphQL)
+# on 2026-12-16. See docs/adrs/0003-armature-adoption.md, "Deployment".
+# This file SHOULD be committed to source control.
+
+[published.live]
+chain-id = "4c78adac"
+published-at = "0x1d14087a5eed4e5cf1d73a9f00c644a7f5875629f902698a85340038269ff6ff"
+original-id = "0x1d14087a5eed4e5cf1d73a9f00c644a7f5875629f902698a85340038269ff6ff"
+version = 1
+build-config = { flavor = "sui", edition = "2024" }
+upgrade-capability = "0xa3d8521dce3af312e3801b862ca91ba09d62a36e20c2e02b5b34cb12032c6bd3"
+
+[published.testnet_stillness]
+chain-id = "4c78adac"
+published-at = "0x1d14087a5eed4e5cf1d73a9f00c644a7f5875629f902698a85340038269ff6ff"
+original-id = "0x1d14087a5eed4e5cf1d73a9f00c644a7f5875629f902698a85340038269ff6ff"
+version = 1
+build-config = { flavor = "sui", edition = "2024" }
+upgrade-capability = "0xa3d8521dce3af312e3801b862ca91ba09d62a36e20c2e02b5b34cb12032c6bd3"
