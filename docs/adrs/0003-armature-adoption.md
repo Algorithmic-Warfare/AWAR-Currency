@@ -45,7 +45,12 @@ The OU governs minting and burning. This package only creates the coin and its c
 ## Decisions (2026-12-12)
 
 - **Symbol `AWAR$` and 9 decimals.** `$` is printable ASCII, so the registry accepts it. Symbol and decimals are fixed per coin type; a mistake is fixed by the next cycle's type. With 9 decimals the `u64` supply ceiling is about 18.4 billion whole coins.
-- **Initial supply is zero.** Every coin comes from a `MintCoin` proposal. No hard cap is set.
+- **Initial supply is zero.** Every coin comes from a `MintCoin` proposal. No hard cap is set. No further supply mechanism is planned (decided 2026-12-16): no hard cap, no emission schedule, no automatic burn.
+- **Only the OU owner mints and burns (decided 2026-12-16).** The target OU is `0x3d7e0900dfd8be73c144ac1d6a08e960f86d443e3fb0afee21449721be5a04c2` on testnet (`live`). On 2026-12-16 its governance was a Board with one member, the wallet `0xcb53…e208` of the character Ergod. It is a root OU: no controller can act on it from above, execution was not paused, and no bypass type was set up. So every `MintCoin<T>` and `BurnCoin<T>` vote needs Ergod's approval, and nobody else can propose a passing one. To keep it that way:
+  - Enable only `AdoptCurrency<T>`, `MintCoin<T>` and `BurnCoin<T>`. Do not enable `MintAllowance<T>` or `ConfigureMintAllowance<T>`: an allowance lets its holder mint without a vote.
+  - Set `MintCoin<T>` and `BurnCoin<T>` to an approval threshold of 100% (10000 bps). Then, even if members are added later, nothing is minted or burned without Ergod's vote. With 100%, though, any one later member can also block a mint.
+  - Adding a member is an `AddMember` vote (50%), so while the board has one member only Ergod can add one. Any change to the board, or to these thresholds, reopens this decision.
+
 - **Testnet is production.** The game is not on mainnet, so the testnet deployment is the real one.
 - **Adoption tests depend on `armature_proposals`.** Whether that dependency lives in the main package or stays in `integration/armature` is still to be settled; the published package should not need Armature to build.
 - **Making the package immutable** (destroying the `UpgradeCap`) is a much later decision.
@@ -59,8 +64,6 @@ The OU governs minting and burning. This package only creates the coin and its c
 
 ## Open questions
 
-- Target OU on testnet (to be set up by the Tribe), and its board and vote thresholds.
-- Any mechanism the Tribe wants beyond zero initial supply (the decision text was cut off).
 
 ## Initial custody
 
