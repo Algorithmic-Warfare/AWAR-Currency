@@ -98,3 +98,25 @@ Practical notes:
 - Use 2-of-3 with equal weights. 1-of-n is single-key risk repeated, and n-of-n is bricked by one lost key.
 - On this CLI (1.72.2) `sui keytool --keystore-path` is ignored and keytool falls back to the default wallet. Point it at another keystore with `SUI_CONFIG_DIR`, as the script does.
 - Not verified: hardware-wallet signing, mixed key schemes, and a multisig on testnet.
+
+## Deployment: `live` (Sui testnet), 2026-12-16
+
+Published from the character wallet `0xcb532943bfceaa97c614b8669a1b29df2bf9f38ce67f301c2143bb468064e208` (Ergod, the only board member of the OU) through EVE Vault, in two transactions. Verified on chain afterwards.
+
+| What | ID | Held by |
+| --- | --- | --- |
+| Publish transaction | `7Y8TW9Tn74inmZUdJyVTaHtaGGDEzXQ9f2abpaYooc8m` | |
+| Create and adopt transaction | `FTF7LcwSoGc5MNzkp4GKDsN3VSJE1NWSgwsj9f2KCtw8` | |
+| `awar_currency` package | `0x1d14087a5eed4e5cf1d73a9f00c644a7f5875629f902698a85340038269ff6ff` | |
+| Coin type | `0x1d14087a…::cycle_1::CYCLE_1` | |
+| `Currency<CYCLE_1>` (registry) | `0x1dab327a13bdd7dafb2b901cf949be4ff9941c26e5867d888aa6a5197f845ede` | shared |
+| `TreasuryCap<CYCLE_1>` | `0x5a977f3b293b5f51cf294b36daf8481f891855a33be8211ad5f49650d5c57d59` | OU capability vault `0x614c5f63cf21a5dd4f7567983af4fe3e5591d417bc79c9f23cd0fad5cdd40879` |
+| `DenyCapV2<CYCLE_1>` (`allow_global_pause: true`) | `0x3d1a19dd49d047ddbf25388edf39827ddeb4a24061624ccdd9478112e7523a64` | character wallet |
+| `MetadataCap<CYCLE_1>` | `0x65573d848a1f77a879d9e7be514fb5eb288bf4851f6dd7368ac8760576e5efa0` | character wallet |
+| `AdminCap` | `0x1cb3e6fb058e74c63bc012cc9b1ab16745d9cb731b2940a7d4ba157570ed5707` | character wallet |
+| `UpgradeCap` | `0xa3d8521dce3af312e3801b862ca91ba09d62a36e20c2e02b5b34cb12032c6bd3` | character wallet |
+
+- OU: `0x3d7e0900dfd8be73c144ac1d6a08e960f86d443e3fb0afee21449721be5a04c2` (Armature framework `0x32b1…9a32`). The adoption emitted `CurrencyAdopted` for this OU and TreasuryCap.
+- The same transaction enabled `AdoptCurrency_c1` (50%), `MintCoin_c1` (100%) and `BurnCoin_c1` (100%) on the OU, each passed by a board vote.
+- Metadata: `AWAR$`, 9 decimals, "AWAR Cycle 1", icon pinned at commit `8efbc85`. The coin is regulated.
+- Supply at deployment: 0.
