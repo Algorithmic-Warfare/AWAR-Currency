@@ -64,6 +64,7 @@ The OU governs minting and burning. This package only creates the coin and its c
 
 ## Open questions
 
+None.
 
 ## Initial custody
 
